@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title id="page-title">Boss Kayak Valsesia — Prenota Online</title>
+<!-- EmailJS SDK — https://emailjs.com (gratuito fino a 200 email/mese) -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=DM+Mono:wght@300;400&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════
+   BOSS KAYAK — MODULO PRENOTAZIONE CLIENTE
+   EmailJS Setup (OBBLIGATORIO):
+   1. Crea account su https://emailjs.com
+   2. Aggiungi un servizio email (Gmail/SMTP)
+   3. Crea 2 template email (vedi sezione JS)
+   4. Incolla le tue credenziali nella sezione CONFIG
+═══════════════════════════════════════════════════════ */
+
+:root{
+  --navy:#0A1628; --navy2:#112240; --navy3:#1a3a5c;
+  --gold:#F5C542; --gold2:#E8B820; --gold3:#D4A010;
+  --river:#1B6CA8; --foam:#E8F4FC;
+  --tx:#0A1628; --txm:#3a5270; --txs:#6b8aaa;
+  --bg:#FAFBFD; --bgs:#F0F4FA; --bd:#D0DDEB;
+  --green:#1DA874; --red:#E53935; --white:#fff;
+  --rad:8px; --rad2:14px; --shad:0 4px 20px rgba(10,22,40,.12);
+  --shad2:0 8px 40px rgba(10,22,40,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+
+/* ── HEADER ── */
+.bk-header{
+  background:var(--navy);
+  padding:0;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 20px rgba(0,0,0,.4);
+}
+.bk-header-inner{
+  max-width:1100px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;
+}
+.bk-logo{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:26px;font-weight:900;color:var(--gold);
+  letter-spacing:.04em;text-transform:uppercase;line-height:1;
+}
+.bk-logo span{color:var(--white);font-weight:300}
+.bk-logo-sub{font-size:11px;color:var(--txs);font-weight:400;letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
+.bk-header-right{display:flex;align-items:center;gap:16px}
+.bk-badge{
+  background:var(--gold);color:var(--navy);
+  font-size:11px;font-weight:700;padding:4px 10px;border-radius:4px;
+  font-family:'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;
+}
+
+/* ── HERO ── */
+.bk-hero{
+  background:linear-gradient(135deg,var(--navy2) 0%,var(--navy3) 40%,var(--river) 100%);
+  padding:60px 24px 50px;text-align:center;position:relative;overflow:hidden;
+}
+.bk-hero::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.bk-hero h1{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(32px,5vw,52px);font-weight:900;
+  color:var(--white);letter-spacing:.02em;text-transform:uppercase;
+  line-height:1;position:relative;
+}
+.bk-hero h1 span{color:var(--gold)}
+.bk-hero p{
+  font-size:16px;color:rgba(255,255,255,.75);margin-top:12px;
+  max-width:520px;margin-left:auto;margin-right:auto;line-height:1.6;position:relative;
+}
+
+/* ── STEPS INDICATOR ── */
+.bk-steps-wrap{background:var(--white);border-bottom:1px solid var(--bd);position:sticky;top:57px;z-index:90;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.bk-steps{
+  max-width:1100px;margin:0 auto;
+  display:flex;align-items:stretch;
+  overflow:hidden;
+}
+.bk-step{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:16px 8px;cursor:pointer;transition:.2s;
+  font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:600;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--txs);
+  border-bottom:3px solid transparent;
+}
+.bk-step.active{color:var(--river);border-bottom-color:var(--river)}
+.bk-step.done{color:var(--green);border-bottom-color:var(--green)}
+.bk-step-num{
+  width:26px;height:26px;border-radius:50%;border:2px solid currentColor;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;flex-shrink:0;
+}
+.bk-step.done .bk-step-num{background:var(--green);border-color:var(--green);color:#fff}
+.bk-step-label{display:none}
+@media(min-width:500px){.bk-step-label{display:block}}
+
+/* ── MAIN CONTAINER ── */
+.bk-main{max-width:900px;margin:0 auto;padding:32px 20px 80px}
+
+/* ── PANELS ── */
+.bk-panel{display:none;animation:fadeIn .3s ease}
+.bk-panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.bk-panel-title{
+  font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;
+  color:var(--navy);letter-spacing:.03em;text-transform:uppercase;margin-bottom:6px;
+}
+.bk-panel-sub{font-size:14px;color:var(--txm);margin-bottom:28px}
+
+/* ── KAYAK GRID ── */
+.kayak-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:14px;margin-bottom:28px;
+}
+.kayak-card{
+  border:2px solid var(--bd);border-radius:var(--rad2);overflow:hidden;
+  cursor:pointer;transition:.2s;background:var(--white);
+  position:relative;
+}
+.kayak-card:hover{border-color:var(--river);box-shadow:var(--shad);transform:translateY(-2px)}
+.kayak-card.selected{border-color:var(--river);background:var(--foam)}
+.kayak-card.selected::after{
+  content:'✓';position:absolute;top:8px;right:8px;
+  width:24px;height:24px;border-radius:50%;
+  background:var(--river);color:#fff;font-size:13px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.kayak-card.unavail{opacity:.45;cursor:not-allowed;pointer-events:none}
+.kayak-img{width:100%;height:110px;object-fit:cover;object-position:center}
+.kayak-info{padding:10px 12px 12px}
+.kayak-brand{font-size:10px;font-weight:700;color:var(--txs);text-transform:uppercase;letter-spacing:.08em}
+.kayak-name{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:var(--navy);line-height:1.1;margin-top:2px}
+.kayak-tag{
+  display:inline-block;margin-top:6px;padding:3px 8px;border-radius:4px;
+  font-size:11px;font-weight:700;background:var(--bgs);color:var(--txm);
+  font-family:'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;
+}
+.kayak-avail{font-size:11px;color:var(--green);font-weight:600;margin-top:4px}
+.kayak-unavail-label{font-size:11px;color:var(--red);font-weight:600;margin-top:4px}
+
+/* ── DATE SECTION ── */
+.bk-date-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.bk-field{margin-bottom:18px}
+.bk-field label{display:block;font-size:13px;font-weight:600;color:var(--txm);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.bk-field input,.bk-field select{
+  width:100%;padding:11px 14px;border:1.5px solid var(--bd);border-radius:var(--rad);
+  font-size:15px;font-family:'Barlow',sans-serif;color:var(--tx);background:var(--white);
+  transition:.15s;outline:none;
+}
+.bk-field input:focus,.bk-field select:focus{border-color:var(--river);box-shadow:0 0 0 3px rgba(27,108,168,.12)}
+.bk-field input.error,.bk-field select.error{border-color:var(--red)}
+.field-hint{font-size:12px;color:var(--txs);margin-top:4px}
+.field-err{font-size:12px;color:var(--red);margin-top:4px;display:none}
+
+/* ── AVAIL STATUS BOX ── */
+.avail-box{
+  padding:12px 16px;border-radius:var(--rad);margin-bottom:20px;
+  font-size:14px;font-weight:500;display:none;
+  align-items:flex-start;gap:10px;
+}
+.avail-box.ok{background:#E8F8F0;border:1.5px solid #A8E6C4;color:#1a6b3a;display:flex}
+.avail-box.ko{background:#FEF0F0;border:1.5px solid #FBBABA;color:#c0392b;display:flex}
+.avail-box.warn{background:#FFF8E1;border:1.5px solid #FFE082;color:#7a5500;display:flex}
+
+/* ── PRICE PREVIEW ── */
+.price-preview{
+  background:var(--navy);border-radius:var(--rad2);padding:20px 22px;
+  color:var(--white);margin-bottom:24px;display:none;
+}
+.price-preview.show{display:block}
+.pp-title{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:12px}
+.pp-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:14px;color:rgba(255,255,255,.8)}
+.pp-sep{border:none;border-top:1px solid rgba(255,255,255,.15);margin:8px 0}
+.pp-total{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:var(--gold)}
+.tar-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tar-btn{
+  padding:7px 14px;border:1.5px solid var(--bd);border-radius:6px;cursor:pointer;
+  font-size:13px;font-family:'Barlow Condensed',sans-serif;font-weight:600;
+  background:var(--white);color:var(--txm);transition:.15s;text-align:center;min-width:80px;
+}
+.tar-btn:hover{border-color:var(--river);color:var(--river)}
+.tar-btn.sel{background:var(--river);border-color:var(--river);color:#fff}
+.tar-btn .td{font-size:11px;opacity:.8}
+.tar-btn .tp{font-size:15px;font-weight:700}
+
+/* ── DATI PERSONALI ── */
+.bk-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:540px){.bk-form-grid{grid-template-columns:1fr}}
+.bk-field-full{grid-column:1/-1}
+.required-note{font-size:12px;color:var(--txs);margin-bottom:20px}
+.required-note span{color:var(--red)}
+
+/* ── RIEPILOGO ── */
+.recap-box{
+  background:var(--white);border:1.5px solid var(--bd);border-radius:var(--rad2);
+  overflow:hidden;margin-bottom:24px;
+}
+.recap-header{background:var(--navy);padding:14px 20px;color:var(--white)}
+.recap-header h3{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.recap-body{padding:18px 20px}
+.recap-row{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px solid var(--bgs)}
+.recap-row:last-child{border:none}
+.recap-row .rl{color:var(--txm)}
+.recap-row .rv{font-weight:600;color:var(--navy)}
+.recap-total{
+  background:var(--navy);padding:14px 20px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.recap-total .tl{color:rgba(255,255,255,.7);font-family:'Barlow Condensed',sans-serif;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.recap-total .tv{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;color:var(--gold)}
+
+/* ── ASSICURAZIONE ── */
+.assic-box{
+  background:#FFFBEA;border:1.5px solid rgba(212,160,0,.35);
+  border-radius:var(--rad2);padding:18px 20px;margin-bottom:24px;
+}
+.assic-label{display:flex;align-items:flex-start;gap:14px;cursor:pointer}
+.assic-label input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:var(--river);flex-shrink:0}
+.assic-text h4{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:var(--gold3);letter-spacing:.04em;text-transform:uppercase}
+.assic-badge{display:inline-block;background:var(--river);color:#fff;font-size:12px;font-family:'DM Mono',monospace;font-weight:700;padding:2px 8px;border-radius:4px;margin-left:8px}
+.assic-text p{font-size:13px;color:var(--txm);margin-top:4px;line-height:1.5}
+
+/* ── PAGAMENTO ── */
+.pay-methods{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:24px}
+.pay-card{
+  border:2px solid var(--bd);border-radius:var(--rad2);padding:18px 16px;
+  cursor:pointer;transition:.2s;text-align:center;background:var(--white);
+}
+.pay-card:hover{border-color:var(--river);transform:translateY(-2px);box-shadow:var(--shad)}
+.pay-card.selected{border-color:var(--river);background:var(--foam)}
+.pay-card input{display:none}
+.pay-icon{font-size:32px;margin-bottom:8px}
+.pay-name{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.04em}
+.pay-desc{font-size:12px;color:var(--txm);margin-top:4px;line-height:1.4}
+.pay-info-box{
+  background:var(--bgs);border:1.5px solid var(--bd);border-radius:var(--rad);
+  padding:14px 18px;font-size:13px;color:var(--txm);line-height:1.6;margin-bottom:24px;display:none;
+}
+.pay-info-box.show{display:block}
+.pay-info-box strong{color:var(--navy)}
+.pay-info-box code{font-family:'DM Mono',monospace;background:var(--white);padding:2px 6px;border-radius:4px;font-size:12px}
+
+/* ── PRIVACY ── */
+.privacy-check{display:flex;align-items:flex-start;gap:10px;margin-bottom:24px;font-size:13px;color:var(--txm)}
+.privacy-check input{width:18px;height:18px;margin-top:2px;accent-color:var(--river);flex-shrink:0}
+.privacy-check a{color:var(--river)}
+
+/* ── BUTTONS ── */
+.bk-btn{
+  padding:14px 28px;border-radius:var(--rad);font-family:'Barlow Condensed',sans-serif;
+  font-size:17px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  cursor:pointer;border:none;transition:.2s;display:inline-flex;align-items:center;gap:8px;
+}
+.bk-btn-primary{background:var(--river);color:#fff}
+.bk-btn-primary:hover{background:#155a8a}
+.bk-btn-primary:disabled{background:var(--bd);cursor:not-allowed}
+.bk-btn-gold{background:var(--gold);color:var(--navy)}
+.bk-btn-gold:hover{background:var(--gold2)}
+.bk-btn-ghost{background:transparent;color:var(--txm);border:1.5px solid var(--bd)}
+.bk-btn-ghost:hover{border-color:var(--river);color:var(--river)}
+.btn-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:12px}
+
+/* ── SUCCESS ── */
+.bk-success{
+  display:none;text-align:center;padding:60px 24px;
+  background:var(--white);border-radius:var(--rad2);border:2px solid var(--bd);
+}
+.bk-success.show{display:block;animation:fadeIn .4s ease}
+.success-icon{font-size:64px;margin-bottom:16px}
+.bk-success h2{font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:900;color:var(--navy);text-transform:uppercase;letter-spacing:.04em}
+.bk-success p{font-size:16px;color:var(--txm);margin-top:10px;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.7}
+.success-ref{
+  background:var(--navy);color:var(--gold);display:inline-block;
+  font-family:'DM Mono',monospace;font-size:20px;font-weight:700;
+  padding:10px 24px;border-radius:var(--rad);margin:20px auto;letter-spacing:.1em;
+}
+.bk-success .note{font-size:13px;color:var(--txs);margin-top:12px}
+
+/* ── LOADING SPINNER ── */
+.spinner{display:inline-block;width:20px;height:20px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── ERROR BANNER ── */
+.err-banner{
+  background:#FEF0F0;border:1.5px solid #FBBABA;border-radius:var(--rad);
+  padding:12px 16px;color:#c0392b;font-size:14px;margin-bottom:16px;display:none;
+}
+.err-banner.show{display:block}
+
+/* ── FOOTER ── */
+.bk-footer{background:var(--navy);color:rgba(255,255,255,.5);text-align:center;padding:20px;font-size:13px;margin-top:60px}
+.bk-footer a{color:var(--gold);text-decoration:none}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  .bk-date-row{grid-template-columns:1fr}
+  .pay-methods{grid-template-columns:1fr 1fr}
+  .bk-hero{padding:40px 20px 36px}
+}
+
+/* ── MODALE REGOLAMENTO ── */
+.reg-overlay{
+  display:none;position:fixed;inset:0;z-index:999;
+  background:rgba(10,22,40,.7);backdrop-filter:blur(3px);
+  align-items:center;justify-content:center;padding:20px;
+}
+.reg-overlay.open{display:flex}
+.reg-modal{
+  background:var(--white);border-radius:var(--rad2);
+  max-width:680px;width:100%;max-height:85vh;
+  display:flex;flex-direction:column;
+  box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden;
+}
+.reg-modal-header{
+  background:var(--navy);padding:18px 22px;
+  display:flex;justify-content:space-between;align-items:center;flex-shrink:0;
+}
+.reg-modal-header h3{
+  font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;
+  color:var(--white);letter-spacing:.05em;text-transform:uppercase;
+}
+.reg-close{
+  background:rgba(255,255,255,.15);border:none;color:var(--white);
+  width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:.15s;
+}
+.reg-close:hover{background:rgba(255,255,255,.3)}
+.reg-modal-body{
+  overflow-y:auto;padding:24px 26px;flex:1;
+  font-size:14px;color:var(--tx);line-height:1.7;
+}
+.reg-modal-body h4{
+  font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;
+  color:var(--navy);text-transform:uppercase;letter-spacing:.04em;
+  margin:18px 0 4px;border-bottom:1px solid var(--bd);padding-bottom:4px;
+}
+.reg-modal-body h4:first-child{margin-top:0}
+.reg-modal-body .it{color:var(--tx);margin:2px 0}
+.reg-modal-body .en{color:var(--txm);margin:2px 0 8px;font-style:italic}
+.reg-modal-footer{
+  padding:14px 22px;border-top:1px solid var(--bd);flex-shrink:0;
+  display:flex;justify-content:flex-end;background:var(--bgs);
+}
+</style>
+
+  <!-- Firebase: usa REST API nativa — nessuna dipendenza esterna -->
+  <script>
+    // Segna subito come pronto (non serve caricare librerie)
+    window._fbReadyPrenota = true;
+    document.addEventListener('DOMContentLoaded', function(){
+      document.dispatchEvent(new Event('fbReadyPrenota'));
+    });
+  </script>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header class="bk-header">
+  <div class="bk-header-inner">
+    <div>
+      <div class="bk-logo">Boss <span>Kayak</span></div>
+      <div class="bk-logo-sub" data-i18n="logoSub">Valsesia · Noleggio</div>
+    </div>
+    <div class="bk-header-right">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button id="btn-it" onclick="setLang('it')" style="background:transparent;border:2px solid var(--gold);color:var(--gold);padding:5px 10px;border-radius:5px;cursor:pointer;font-size:13px;font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:.05em;transition:.15s;" title="Italiano">🇮🇹 IT</button>
+        <button id="btn-en" onclick="setLang('en')" style="background:transparent;border:2px solid rgba(255,255,255,.3);color:rgba(255,255,255,.5);padding:5px 10px;border-radius:5px;cursor:pointer;font-size:13px;font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:.05em;transition:.15s;" title="English">🇬🇧 EN</button>
+      </div>
+      <div class="bk-badge" data-i18n="badge">📅 Prenota Online</div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ HERO ═══ -->
+<div class="bk-hero">
+  <h1 data-i18n-html="heroTitle">Prenota il tuo <span>kayak</span></h1>
+  <p data-i18n="heroSub">Scegli il tuo kayak, le date e completa la prenotazione in pochi minuti. Conferma con solo il 20% di acconto.</p>
+</div>
+
+<!-- ═══ STEP INDICATOR ═══ -->
+<div class="bk-steps-wrap">
+  <div class="bk-steps">
+    <div class="bk-step active" id="stp1" onclick="gotoStep(1)">
+      <div class="bk-step-num">1</div>
+      <span class="bk-step-label" data-i18n="step1">Kayak & Date</span>
+    </div>
+    <div class="bk-step" id="stp2">
+      <div class="bk-step-num">2</div>
+      <span class="bk-step-label" data-i18n="step2">Dati personali</span>
+    </div>
+    <div class="bk-step" id="stp3">
+      <div class="bk-step-num">3</div>
+      <span class="bk-step-label" data-i18n="step3">Riepilogo</span>
+    </div>
+    <div class="bk-step" id="stp4">
+      <div class="bk-step-num">4</div>
+      <span class="bk-step-label" data-i18n="step4">Pagamento</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<main class="bk-main">
+
+  <!-- ══ STEP 1 — KAYAK & DATE ══ -->
+  <div class="bk-panel active" id="panel1">
+    <h2 class="bk-panel-title" data-i18n="p1title1">Scegli il kayak</h2>
+    <p class="bk-panel-sub" data-i18n-html="p1sub1">Seleziona il modello che desideri noleggiare. <strong>Il noleggio include kayak + sacchi di coda.</strong> I kayak non disponibili nel tuo periodo sono mostrati in grigio.</p>
+    <div class="kayak-grid" id="kayakGrid">
+      <p style="color:var(--txs);padding:20px">Caricamento kayak in corso…</p>
+    </div>
+
+    <h2 class="bk-panel-title" style="margin-top:8px" data-i18n="p1title2">Scegli le date</h2>
+    <p class="bk-panel-sub" data-i18n="p1sub2">Ogni giorno di noleggio va dalle 9:00 alle 18:00. Es: 1 maggio → 3 maggio = 3 giorni.</p>
+
+    <div class="bk-date-row">
+      <div class="bk-field">
+        <label data-i18n="lblDataIni">Data inizio *</label>
+        <input type="date" id="fDataIni" oninput="onDateChange()">
+        <div class="field-err" id="errDataIni">Seleziona la data di inizio</div>
+      </div>
+      <div class="bk-field">
+        <label data-i18n="lblDataFine">Data fine *</label>
+        <input type="date" id="fDataFine" oninput="onDateChange()">
+        <div class="field-err" id="errDataFine">Seleziona la data di fine</div>
+      </div>
+    </div>
+
+    <div class="avail-box" id="availBox"></div>
+
+    <!-- Griglia tariffe di riferimento -->
+    <div id="tarSection" style="display:none;margin-bottom:20px">
+      <p style="font-size:13px;font-weight:600;color:var(--txm);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px" data-i18n="tarLabel">
+        Tariffe disponibili — clicca per selezionare:
+      </p>
+      <div class="tar-grid" id="tarGrid"></div>
+    </div>
+
+    <div class="price-preview" id="pricePreview">
+      <div class="pp-title">Anteprima costo</div>
+      <div id="ppRows"></div>
+    </div>
+
+    <div class="err-banner" id="errStep1">Seleziona un kayak e le date per continuare.</div>
+    <div class="btn-row">
+      <span></span>
+      <button class="bk-btn bk-btn-primary" onclick="nextStep(1)" data-i18n="btnContinua">Continua →</button>
+    </div>
+  </div>
+
+  <!-- ══ STEP 2 — DATI PERSONALI ══ -->
+  <div class="bk-panel" id="panel2">
+    <h2 class="bk-panel-title" data-i18n="p2title">I tuoi dati</h2>
+    <p class="bk-panel-sub" data-i18n="p2sub">Tutti i campi contrassegnati con * sono obbligatori. Serviranno per il contratto di noleggio.</p>
+    <p class="required-note" data-i18n-html="required"><span>*</span> campi obbligatori</p>
+
+    <div class="bk-form-grid">
+      <div class="bk-field">
+        <label data-i18n="lblNome">Nome *</label>
+        <input type="text" id="fNome" placeholder="Mario">
+        <div class="field-err" id="errNome">Inserisci il nome</div>
+      </div>
+      <div class="bk-field">
+        <label data-i18n="lblCognome">Cognome *</label>
+        <input type="text" id="fCognome" placeholder="Rossi">
+        <div class="field-err" id="errCognome">Inserisci il cognome</div>
+      </div>
+      <div class="bk-field">
+        <label data-i18n="lblNaz">Nazionalità *</label>
+        <select id="fNazionalita" onchange="onNazChange()">
+          <option value="" data-prefix="">— Seleziona —</option>
+          <option data-prefix="+39">Italiana</option>
+          <option data-prefix="+353">Irlandese</option>
+          <option data-prefix="+44">Britannica</option>
+          <option data-prefix="+33">Francese</option>
+          <option data-prefix="+49">Tedesca</option>
+          <option data-prefix="+34">Spagnola</option>
+          <option data-prefix="+1">Americana</option>
+          <option data-prefix="+61">Australiana</option>
+          <option data-prefix="+64">Neozelandese</option>
+          <option data-prefix="+1">Canadese</option>
+          <option data-prefix="+41">Svizzera</option>
+          <option data-prefix="+31">Olandese</option>
+          <option data-prefix="+32">Belga</option>
+          <option data-prefix="+46">Svedese</option>
+          <option data-prefix="+47">Norvegese</option>
+          <option data-prefix="+45">Danese</option>
+          <option data-prefix="+358">Finlandese</option>
+          <option data-prefix="+48">Polacca</option>
+          <option data-prefix="+420">Ceca</option>
+          <option data-prefix="+421">Slovacca</option>
+          <option data-prefix="+386">Slovena</option>
+          <option data-prefix="+385">Croata</option>
+          <option data-prefix="+36">Ungherese</option>
+          <option data-prefix="+40">Rumena</option>
+          <option data-prefix="+351">Portoghese</option>
+          <option data-prefix="+30">Greca</option>
+          <option data-prefix="+">Altra</option>
+        </select>
+        <div class="field-err" id="errNazionalita">Seleziona la nazionalità</div>
+      </div>
+      <div class="bk-field">
+        <label data-i18n="lblTipoDoc">Tipo documento *</label>
+        <select id="fTipoDoc" onchange="onTipoDocChange()">
+          <option value="">— Seleziona tipo —</option>
+          <option value="Carta d'identità">🪪 Carta d'identità</option>
+          <option value="Passaporto">📘 Passaporto</option>
+          <option value="Patente">🚗 Patente di guida</option>
+        </select>
+        <div class="field-err" id="errTipoDoc">Seleziona il tipo di documento</div>
+      </div>
+      <div class="bk-field">
+        <label data-i18n="lblDoc">N° Documento *</label>
+        <input type="text" id="fDoc" placeholder="ES000000" style="text-transform:uppercase">
+        <div class="field-hint" id="docHint">Inserisci il numero del documento selezionato</div>
+        <div class="field-err" id="errDoc">Inserisci il numero documento</div>
+      </div>
+      <div class="bk-field">
+        <label data-i18n="lblTel">Telefono *</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span id="telPrefix" style="
+            background:var(--navy);color:var(--gold);
+            font-family:'DM Mono',monospace;font-size:13px;font-weight:700;
+            padding:10px 10px;border-radius:var(--rad);white-space:nowrap;
+            border:1.5px solid var(--navy);min-width:58px;text-align:center;
+          ">🌍</span>
+          <input type="tel" id="fTel" placeholder="340 1234567" style="flex:1">
+        </div>
+        <div class="field-hint" id="telHint">Seleziona la nazionalità per il prefisso automatico</div>
+        <div class="field-err" id="errTel">Inserisci il numero di telefono</div>
+      </div>
+      <div class="bk-field">
+        <label data-i18n="lblEmail">Email *</label>
+        <input type="email" id="fEmail" placeholder="mario.rossi@email.com">
+        <div class="field-hint">Riceverai la conferma a questo indirizzo</div>
+        <div class="field-err" id="errEmail">Inserisci una email valida</div>
+      </div>
+      <div class="bk-field bk-field-full">
+        <label data-i18n="lblNote">Note aggiuntive (facoltativo)</label>
+        <input type="text" id="fNote" placeholder="Es. bambini a bordo, richieste speciali…">
+      </div>
+    </div>
+
+    <div class="err-banner" id="errStep2">Correggi i campi evidenziati in rosso.</div>
+    <div class="btn-row">
+      <button class="bk-btn bk-btn-ghost" onclick="nextStep(0)" data-i18n="btnIndietro">← Indietro</button>
+      <button class="bk-btn bk-btn-primary" onclick="nextStep(2)" data-i18n="btnContinua">Continua →</button>
+    </div>
+  </div>
+
+  <!-- ══ STEP 3 — RIEPILOGO ══ -->
+  <div class="bk-panel" id="panel3">
+    <h2 class="bk-panel-title" data-i18n="p3title">Riepilogo prenotazione</h2>
+    <p class="bk-panel-sub" data-i18n="p3sub">Controlla i dettagli e scegli se aggiungere l\'assicurazione.</p>
+
+    <div class="recap-box">
+      <div class="recap-header"><h3 data-i18n="recapHeader">Dettagli noleggio</h3></div>
+      <div class="recap-body" id="recapBody"><!-- filled by JS --></div>
+      <div class="recap-total">
+        <span class="tl" data-i18n="totLabel">Totale prenotazione</span>
+        <span class="tv" id="recapTot">€0</span>
+      </div>
+    </div>
+
+    <!-- Assicurazione -->
+    <div class="assic-box">
+      <label class="assic-label">
+        <input type="checkbox" id="fAssic" onchange="updateRecap()">
+        <div class="assic-text">
+          <h4 data-i18n-html="assicTitle">Assicurazione kayak <span class="assic-badge">€5 / giorno</span></h4>
+          <p data-i18n-html="assicDesc">Solo 5€ al giorno per la tua tranquillità. Copre i danni accidentali al kayak. <strong>Non copre:</strong> perdita, furto e perdita dei sacchi di coda. Fortemente consigliata.</p>
+        </div>
+      </label>
+    </div>
+
+    <div class="err-banner" id="errStep3"></div>
+    <div class="btn-row">
+      <button class="bk-btn bk-btn-ghost" onclick="nextStep(1)" data-i18n="btnIndietro">← Indietro</button>
+      <button class="bk-btn bk-btn-primary" onclick="nextStep(3)" data-i18n="btnPagamento">Scegli pagamento →</button>
+    </div>
+  </div>
+
+  <!-- ══ STEP 4 — PAGAMENTO ══ -->
+  <div class="bk-panel" id="panel4">
+    <h2 class="bk-panel-title" data-i18n="p4title">Conferma e pagamento</h2>
+    <p class="bk-panel-sub" data-i18n-html="p4sub">Per confermare la prenotazione è richiesto un acconto del <strong>20%</strong> del totale. Il saldo si paga al ritiro del kayak.</p>
+
+    <!-- Metodo pagamento -->
+    <div class="pay-methods">
+      <label class="pay-card" id="pcCarta" onclick="selectPay('carta')">
+        <input type="radio" name="paymethod" value="carta">
+        <div class="pay-icon">💳</div>
+        <div class="pay-name" data-i18n="payCarta">Carta / SumUp</div>
+        <div class="pay-desc" data-i18n="payCartaDesc">Pagamento sicuro tramite link SumUp inviato via email</div>
+      </label>
+      <label class="pay-card" id="pcPaypal" onclick="selectPay('paypal')">
+        <input type="radio" name="paymethod" value="paypal">
+        <div class="pay-icon">🔵</div>
+        <div class="pay-name" data-i18n="payPaypal">PayPal</div>
+        <div class="pay-desc" data-i18n="payPaypalDesc">Riceverai le istruzioni PayPal via email</div>
+      </label>
+      <label class="pay-card" id="pcBonifico" onclick="selectPay('bonifico')">
+        <input type="radio" name="paymethod" value="bonifico">
+        <div class="pay-icon">🏦</div>
+        <div class="pay-name" data-i18n="payBonifico">Bonifico</div>
+        <div class="pay-desc" data-i18n="payBonificoDesc">Trasferimento bancario — dati IBAN via email</div>
+      </label>
+    </div>
+
+    <!-- Info specifiche per metodo -->
+    <div class="pay-info-box" id="infoCarta">
+      <strong>💳 Pagamento tramite SumUp</strong><br>
+      Dopo la conferma riceverai via email un link di pagamento sicuro SumUp per versare l'acconto del 20%. Il pagamento deve essere completato entro 48 ore per confermare la prenotazione.
+    </div>
+    <div class="pay-info-box" id="infoPaypal">
+      <strong>🔵 Pagamento tramite PayPal</strong><br>
+      Dopo la conferma riceverai via email le istruzioni per inviare l'acconto del 20% al nostro account PayPal: <code>bossskayak@example.com</code>. Il pagamento deve essere completato entro 48 ore.
+    </div>
+    <div class="pay-info-box" id="infoBonifico">
+      <strong>🏦 Pagamento tramite Bonifico Bancario</strong><br>
+      Dopo la conferma riceverai i dati IBAN. Bonifico da effettuare entro 48 ore con causale: <strong>ACCONTO KAYAK + tua email</strong>.
+    </div>
+
+    <!-- Acconto riepilogo -->
+    <div class="recap-box" style="margin-bottom:20px">
+      <div class="recap-body">
+        <div class="recap-row"><span class="rl">Totale noleggio</span><span class="rv" id="payTot">€0</span></div>
+        <div class="recap-row"><span class="rl">Acconto richiesto (20%)</span><span class="rv" id="payAcconto" style="color:var(--river);font-size:18px">€0</span></div>
+        <div class="recap-row"><span class="rl">Saldo da pagare al ritiro</span><span class="rv" id="paySaldo">€0</span></div>
+      </div>
+    </div>
+
+    <!-- Privacy -->
+    <div class="privacy-check">
+      <input type="checkbox" id="fPrivacy">
+      <span>
+        Accetto il
+        <a href="#" onclick="openRegModal('it');return false" style="color:var(--river);font-weight:600;">regolamento di noleggio</a>
+        <a href="#" onclick="openRegModal('en');return false" style="color:var(--txs);font-size:11px;">(EN)</a>
+        e la
+        <a href="#" onclick="openPrivacyModal('it');return false" style="color:var(--river);font-weight:600;">privacy policy</a>
+        <a href="#" onclick="openPrivacyModal('en');return false" style="color:var(--txs);font-size:11px;">(EN)</a>
+        di Boss Kayak Valsesia. Dichiaro di aver letto tutte le condizioni. *
+      </span>
+    </div>
+
+    <div class="err-banner" id="errStep4">Seleziona un metodo di pagamento e accetta le condizioni.</div>
+
+    <div class="btn-row">
+      <button class="bk-btn bk-btn-ghost" onclick="nextStep(2)" data-i18n="btnIndietro">← Indietro</button>
+      <button class="bk-btn bk-btn-gold" id="btnConferma" onclick="submitBooking()">
+        <span id="btnConfermaLabel">🚀 Conferma Prenotazione</span>
+        <span id="btnConfermaSpinner" style="display:none" class="spinner"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ SUCCESS ══ -->
+  <div class="bk-success" id="successPanel">
+    <div class="success-icon">🛶</div>
+    <h2 data-i18n="successTitle">Prenotazione inviata!</h2>
+    <div class="success-ref" id="successRef">BK-000000</div>
+    <p>Grazie <strong id="successNome"></strong>! La tua richiesta di prenotazione è stata ricevuta.<br>
+    Controlla la tua email — riceverai le istruzioni di pagamento entro pochi minuti.</p>
+    <p style="margin-top:16px;font-size:15px;color:var(--txm)">
+      <strong>Ricorda:</strong> la prenotazione si conferma definitivamente dopo il pagamento dell'acconto del 20%.<br>
+      Hai <strong>48 ore</strong> per completare il pagamento.
+    </p>
+    <div class="note" data-i18n-html="successNote">Per informazioni: <a href="mailto:info@bossskayak.com" style="color:var(--river)">info@bossskayak.com</a></div>
+    <br>
+    <button class="bk-btn bk-btn-ghost" onclick="location.reload()">↩ <span data-i18n="btnNuova">Nuova prenotazione</span></button>
+  </div>
+
+</main>
+
+<footer class="bk-footer">
+  <span data-i18n-html="footer">© 2025 Boss Kayak Valsesia · <a href="#">Regolamento</a> · <a href="#">Privacy</a> · info@bossskayak.com</span>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  ⚠️  CONFIGURAZIONE — incolla le stesse credenziali del gestionale ⚠️
+// ═══════════════════════════════════════════════════════════════
+const FB_CONFIG = {
+  apiKey:            "AIzaSyDtKcJ6TPfJqj9Nelg_FnWNLmRanhZlSt4",
+  authDomain:        "bosskayak-dcbec.firebaseapp.com",
+  projectId:         "bosskayak-dcbec",
+  storageBucket:     "bosskayak-dcbec.firebasestorage.app",
+  messagingSenderId: "1022903205707",
+  appId:             "1:1022903205707:web:ac75074868ab63967ff2ce"
+};
+
+// Configurazione email (opzionale — senza EmailJS funziona lo stesso)
+const EMAILJS_CONFIG = {
+  publicKey:          'LA_TUA_PUBLIC_KEY',
+  serviceId:          'IL_TUO_SERVICE_ID',
+  templateCliente:    'template_cliente',
+  templateAdmin:      'template_admin',
+  emailAdmin:         'info@bossskayak.com',
+  paypalEmail:        'bossskayak@example.com',
+  iban:               'IT00 X000 0000 0000 0000 0000 000',
+  intestatario:       'Boss Kayak Valsesia',
+};
+// ═══════════════════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════════
+// Firebase REST API — nessuna libreria, funziona offline e online
+// Usa fetch() nativo del browser
+// ═══════════════════════════════════════════════════════════
+let fbEnabled = false;
+let _fbKayak = null;
+let _fbPren  = null;
+
+// Base URL Firestore REST API
+function fbBase(){
+  return `https://firestore.googleapis.com/v1/projects/${FB_CONFIG.projectId}/databases/(default)/documents`;
+}
+function fbApiKey(){ return FB_CONFIG.apiKey; }
+
+// Converte documento Firestore REST → oggetto JS
+function fbDocToObj(doc){
+  const fields = doc.fields || {};
+  const obj = {_fbId: doc.name ? doc.name.split('/').pop() : ''};
+  for(const [k,v] of Object.entries(fields)){
+    if(v.stringValue !== undefined)   obj[k] = v.stringValue;
+    else if(v.integerValue !== undefined) obj[k] = parseInt(v.integerValue);
+    else if(v.doubleValue !== undefined)  obj[k] = v.doubleValue;
+    else if(v.booleanValue !== undefined) obj[k] = v.booleanValue;
+    else if(v.nullValue !== undefined)    obj[k] = null;
+    else if(v.arrayValue !== undefined)   obj[k] = (v.arrayValue.values||[]).map(x=>fbValToJs(x));
+    else if(v.mapValue !== undefined)     obj[k] = fbDocToObj({fields:v.mapValue.fields||{}});
+    else obj[k] = null;
+  }
+  return obj;
+}
+function fbValToJs(v){
+  if(v.stringValue !== undefined)   return v.stringValue;
+  if(v.integerValue !== undefined)  return parseInt(v.integerValue);
+  if(v.doubleValue !== undefined)   return v.doubleValue;
+  if(v.booleanValue !== undefined)  return v.booleanValue;
+  if(v.nullValue !== undefined)     return null;
+  if(v.arrayValue !== undefined)    return (v.arrayValue.values||[]).map(x=>fbValToJs(x));
+  if(v.mapValue !== undefined)      return fbDocToObj({fields:v.mapValue.fields||{}});
+  return null;
+}
+
+// Converte valore JS → campo Firestore REST
+function jsToFbField(val){
+  if(val === null || val === undefined) return {nullValue: null};
+  if(typeof val === 'boolean')  return {booleanValue: val};
+  if(typeof val === 'number'){
+    if(Number.isInteger(val)) return {integerValue: String(val)};
+    return {doubleValue: val};
+  }
+  if(typeof val === 'string') return {stringValue: val};
+  if(Array.isArray(val))      return {arrayValue:{values:val.map(jsToFbField)}};
+  if(typeof val === 'object') return {mapValue:{fields:objToFbFields(val)}};
+  return {stringValue: String(val)};
+}
+function objToFbFields(obj){
+  const fields = {};
+  for(const [k,v] of Object.entries(obj)){
+    if(k==='_fbId') continue;
+    fields[k] = jsToFbField(v);
+  }
+  return fields;
+}
+
+async function fbGet(collection){
+  const url = `${fbBase()}/${collection}?key=${fbApiKey()}&pageSize=300`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json = await res.json();
+  return (json.documents||[]).map(fbDocToObj);
+}
+
+async function fbAdd(collection, data){
+  const url = `${fbBase()}/${collection}?key=${fbApiKey()}`;
+  const body = {fields: objToFbFields(data)};
+  const res = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  if(!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json = await res.json();
+  return json.name ? json.name.split('/').pop() : null;
+}
+
+async function fbInit(){
+  // Se aperto da file:// — Firebase non può funzionare (CORS)
+  // Funziona solo quando la pagina è su un server http/https
+  if(window.location.protocol === 'file:'){
+    console.info('ℹ️ Aperto da file locale — Firebase disabilitato (usa localStorage)');
+    return;
+  }
+  if(!FB_CONFIG.projectId || FB_CONFIG.projectId === 'il-tuo-progetto'){
+    console.warn('Firebase non configurato — modalità locale');
+    return;
+  }
+  try{
+    const testUrl = `https://firestore.googleapis.com/v1/projects/${FB_CONFIG.projectId}/databases/(default)/documents/config/main?key=${fbApiKey()}`;
+    const testRes = await Promise.race([
+      fetch(testUrl),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),5000))
+    ]);
+    if(!testRes.ok && testRes.status !== 404) throw new Error(`HTTP ${testRes.status}`);
+    fbEnabled = true;
+    await fbLoadData();
+    console.log('✅ Firebase REST API connesso');
+  }catch(e){
+    console.warn('Firebase non disponibile — modalità locale:', e.message);
+    fbEnabled = false;
+  }
+}
+
+async function fbLoadData(){
+  if(!fbEnabled) return;
+  try{
+    // Carica kayak
+    const kayaks = await fbGet('kayak');
+    if(kayaks.length > 0) _fbKayak = kayaks;
+    // Carica prenotazioni
+    const pren = await fbGet('prenotazioni');
+    if(pren.length > 0) _fbPren = pren;
+    renderKayakGrid();
+  }catch(e){ console.warn('fbLoadData:', e.message); }
+}
+
+async function fbSaveBooking(data){
+  if(!fbEnabled) return false;
+  try{
+    const id = await fbAdd('prenotazioni', data);
+    return id;
+  }catch(e){
+    console.warn('fbSaveBooking error:', e.message);
+    return false;
+  }
+}
+
+document.addEventListener('fbReadyPrenota',()=>{ setTimeout(fbInit, 200); });
+//  1. Crea account su https://emailjs.com (gratuito 200 email/mese)
+//  2. Crea un servizio email (es. Gmail)
+//  3. Crea 2 template:
+//     TEMPLATE_CLIENTE: email al cliente con dettagli + istruzioni pagamento
+//     TEMPLATE_ADMIN:   notifica al gestore con nuova prenotazione
+//  4. Sostituisci le credenziali qui sotto:
+// ═══════════════════════════════════════════════════════════════
+// (EMAILJS_CONFIG definito sopra nella sezione Firebase config)
+// ═══════════════════════════════════════════════════════════════
+
+// Inizializza EmailJS
+try { emailjs.init(EMAILJS_CONFIG.publicKey); } catch(e) {}
+
+
+// ════════════════════════════════════════════════════════════════
+// 🌍 SISTEMA MULTILINGUA — Italiano / English
+// ════════════════════════════════════════════════════════════════
+let LANG = localStorage.getItem('bk_lang') || 'it';
+
+const I18N = {
+  it: {
+    badge:       '📅 Prenota Online',
+    logoSub:     'Valsesia · Noleggio',
+    heroTitle:   'Prenota il tuo <span>kayak</span>',
+    heroSub:     'Scegli il tuo kayak, le date e completa la prenotazione in pochi minuti. Conferma con solo il 20% di acconto.',
+    step1:       'Kayak & Date',
+    step2:       'Dati personali',
+    step3:       'Riepilogo',
+    step4:       'Pagamento',
+    p1title1:    'Scegli il kayak',
+    p1sub1:      'Seleziona il modello che desideri noleggiare. <strong>Il noleggio include kayak + sacchi di coda.</strong> I kayak non disponibili nel tuo periodo sono mostrati in grigio.',
+    p1title2:    'Scegli le date',
+    p1sub2:      'Ogni giorno di noleggio va dalle 9:00 alle 18:00. Es: 1 maggio → 3 maggio = 3 giorni.',
+    tarLabel:    'Tariffe disponibili — clicca per selezionare:',
+    lblDataIni:  'Data inizio *',
+    lblDataFine: 'Data fine *',
+    lblNome:     'Nome *',
+    lblCognome:  'Cognome *',
+    lblNaz:      'Nazionalità *',
+    lblTipoDoc:  'Tipo documento *',
+    lblDoc:      'N° Documento *',
+    lblTel:      'Telefono *',
+    lblEmail:    'Email *',
+    lblNote:     'Note aggiuntive (facoltativo)',
+    p2title:     'I tuoi dati',
+    p2sub:       'Tutti i campi contrassegnati con * sono obbligatori. Serviranno per il contratto di noleggio.',
+    required:    '<span style="color:var(--red)">*</span> campi obbligatori',
+    p3title:     'Riepilogo prenotazione',
+    p3sub:       "Controlla i dettagli e scegli se aggiungere l'assicurazione.",
+    recapHeader: 'Dettagli noleggio',
+    assicTitle:  'Assicurazione kayak <span class="assic-badge">€5 / giorno</span>',
+    assicDesc:   'Solo 5€ al giorno per la tua tranquillità. Copre i danni accidentali al kayak. <strong>Non copre:</strong> perdita, furto e perdita dei sacchi di coda. Fortemente consigliata.',
+    totLabel:    'Totale prenotazione',
+    p4title:     'Conferma e pagamento',
+    p4sub:       'Per confermare la prenotazione è richiesto un acconto del <strong>20%</strong> del totale. Il saldo si paga al ritiro del kayak.',
+    payCarta:    'Carta / SumUp',
+    payCartaDesc:'Pagamento sicuro tramite link SumUp inviato via email',
+    payPaypal:   'PayPal',
+    payPaypalDesc:'Riceverai le istruzioni PayPal via email',
+    payBonifico: 'Bonifico',
+    payBonificoDesc:'Trasferimento bancario — dati IBAN via email',
+    btnContinua: 'Continua →',
+    btnIndietro: '← Indietro',
+    btnPagamento:'Scegli pagamento →',
+    successTitle:'Prenotazione inviata!',
+    successNote: 'Per informazioni: <a href="mailto:info@bossskayak.com" style="color:var(--river)">info@bossskayak.com</a>',
+    modalAccept: '✓ Ho letto e accetto',
+    btnNuova:    'Nuova prenotazione',
+    footer:      '© 2025 Boss Kayak Valsesia · <a href="#">Regolamento</a> · <a href="#">Privacy</a> · info@bossskayak.com',
+    // Errori validazione
+    errNome:     'Inserisci il nome',
+    errCognome:  'Inserisci il cognome',
+    errNazionalita:'Seleziona la nazionalità',
+    errTipoDoc:  'Seleziona il tipo di documento',
+    errDoc:      'Inserisci il numero documento',
+    errTel:      'Inserisci il numero di telefono',
+    errEmail:    'Inserisci una email valida',
+    errStep1a:   'Seleziona un kayak.',
+    errStep1b:   'Seleziona le date di noleggio.',
+    errStep1c:   'La data di fine deve essere successiva a quella di inizio.',
+    errStep1d:   'Il kayak selezionato non è disponibile in questo periodo. Scegli date diverse.',
+    errMetodo:   'Seleziona un metodo di pagamento.',
+    errPrivacy:  'Devi accettare il regolamento e la privacy policy.',
+    // Disponibilità
+    availOk:     (nome,ini,fine,gg)=>`✅ <strong>${nome}</strong> è disponibile dal <strong>${ini}</strong> al <strong>${fine}</strong> (${gg} giorno${gg>1?'i':''})`,
+    availKo:     nome=>`🚫 <strong>${nome}</strong> non è disponibile in questo periodo. Prova date diverse.`,
+    availWarn:   'ℹ️ Seleziona un kayak per verificare la disponibilità.',
+    availDate:   'La data di fine deve essere uguale o successiva alla data di inizio.',
+    // Riepilogo
+    ppKayak:     (nome,tar)=>`🛶 ${nome}${tar?' — '+tar:''}`,
+    ppGg:        gg=>`📅 ${gg} giorno${gg>1?'i':''}`,
+    ppAssic:     (gg,amt)=>`🛡️ Assicurazione (€5 × ${gg}gg)`,
+    ppTotAuto:   'Totale calcolato',
+    ppTot:       'TOTALE',
+    // Select tipo doc
+    tipoDocSel:  '— Seleziona tipo —',
+    tipoDocCI:   "🪪 Carta d'identità",
+    tipoDocPP:   '📘 Passaporto',
+    tipoDocPat:  '🚗 Patente di guida',
+    // Hint telefono/doc
+    telHintPrefix: prefix=>`Prefisso ${prefix} impostato automaticamente`,
+    telHintNoPrefix:'Inserisci il numero completo con prefisso internazionale',
+    docHintDefault: 'Inserisci il numero del documento selezionato',
+    // Select nazionalità
+    nazSel:      '— Seleziona —',
+    // Recap label
+    recapKayak:  'Kayak',
+    recapIni:    'Data inizio',
+    recapFine:   'Data fine',
+    recapGg:     'Giorni',
+    recapTar:    'Tariffa',
+    recapKayakCost:'Noleggio kayak',
+    recapAcc:    'Accessori',
+    recapAssic:  'Assicurazione',
+    recapAssicNo:'Non inclusa',
+    recapTotale: 'Totale',
+    recapAcconto:'Acconto (20%)',
+    recapSaldo:  'Saldo al ritiro',
+    // Pagamento info
+    infoCartaTxt: (amt,ref)=>`Riceverai un link di pagamento SumUp per versare l'acconto di <strong>€${amt}</strong> entro 48 ore.`,
+    infoPaypalTxt:(amt,email,ref)=>`Invia <strong>€${amt}</strong> al nostro PayPal: <strong>${email}</strong><br>Causale: ${ref}`,
+    infoBonificoTxt:(amt,iban,int,ref)=>`Effettua un bonifico di <strong>€${amt}</strong>:<br>Intestatario: <strong>${int}</strong><br>IBAN: <code>${iban}</code><br>Causale: <strong>ACCONTO ${ref}</strong>`,
+    // Acconto
+    payTotLabel: 'Totale noleggio',
+    payAccLabel: 'Acconto richiesto (20%)',
+    paySaldoLabel:'Saldo da pagare al ritiro',
+    // Privacy
+    privacyText: lang=>`Accetto il <a href="#" onclick="openRegModal('${lang}');return false" style="color:var(--river);font-weight:600;">regolamento di noleggio</a> <a href="#" onclick="openRegModal('en');return false" style="color:var(--txs);font-size:11px;">(EN)</a> e la <a href="#" onclick="openPrivacyModal('${lang}');return false" style="color:var(--river);font-weight:600;">privacy policy</a> <a href="#" onclick="openPrivacyModal('en');return false" style="color:var(--txs);font-size:11px;">(EN)</a> di Boss Kayak Valsesia. Dichiaro di aver letto tutte le condizioni. *`,
+    // Success
+    successSub:  nome=>`Grazie <strong>${nome}</strong>! La tua richiesta di prenotazione è stata ricevuta.<br>Controlla la tua email — riceverai le istruzioni di pagamento entro pochi minuti.`,
+    successNote2:'<strong>Ricorda:</strong> la prenotazione si conferma definitivamente dopo il pagamento dell\u2019acconto del 20%.<br>Hai <strong>48 ore</strong> per completare il pagamento.',
+  },
+  en: {
+    badge:       '📅 Book Online',
+    logoSub:     'Valsesia · Kayak Rental',
+    heroTitle:   'Book your <span>kayak</span>',
+    heroSub:     'Choose your kayak, select your dates and complete your booking in minutes. Confirm with just a 20% deposit.',
+    step1:       'Kayak & Dates',
+    step2:       'Personal details',
+    step3:       'Summary',
+    step4:       'Payment',
+    p1title1:    'Choose your kayak',
+    p1sub1:      'Select the model you want to rent. <strong>Rental includes kayak + dry bags.</strong> Kayaks unavailable for your period are shown in grey.',
+    p1title2:    'Choose your dates',
+    p1sub2:      'Each rental day runs from 9:00 to 18:00. E.g. May 1st → May 3rd = 3 days.',
+    tarLabel:    'Available rates — click to select:',
+    lblDataIni:  'Start date *',
+    lblDataFine: 'End date *',
+    lblNome:     'First name *',
+    lblCognome:  'Last name *',
+    lblNaz:      'Nationality *',
+    lblTipoDoc:  'Document type *',
+    lblDoc:      'Document number *',
+    lblTel:      'Phone *',
+    lblEmail:    'Email *',
+    lblNote:     'Additional notes (optional)',
+    p2title:     'Your details',
+    p2sub:       'All fields marked with * are required. They will be used for the rental contract.',
+    required:    '<span style="color:var(--red)">*</span> required fields',
+    p3title:     'Booking summary',
+    p3sub:       'Check the details and choose whether to add insurance.',
+    recapHeader: 'Rental details',
+    assicTitle:  'Kayak insurance <span class="assic-badge">€5 / day</span>',
+    assicDesc:   'Just €5 per day for peace of mind. Covers accidental damage to the kayak. <strong>Not covered:</strong> loss, theft and dry bag loss. Strongly recommended.',
+    totLabel:    'Total booking',
+    p4title:     'Confirm & payment',
+    p4sub:       'A deposit of <strong>20%</strong> of the total is required to confirm your booking. The balance is paid when collecting the kayak.',
+    payCarta:    'Card / SumUp',
+    payCartaDesc:'Secure payment via SumUp link sent by email',
+    payPaypal:   'PayPal',
+    payPaypalDesc:'You will receive PayPal instructions by email',
+    payBonifico: 'Bank Transfer',
+    payBonificoDesc:'Bank transfer — IBAN details sent by email',
+    btnContinua: 'Continue →',
+    btnIndietro: '← Back',
+    btnPagamento:'Choose payment →',
+    successTitle:'Booking submitted!',
+    successNote: 'For enquiries: <a href="mailto:info@bossskayak.com" style="color:var(--river)">info@bossskayak.com</a>',
+    modalAccept: '✓ I have read and accept',
+    btnNuova:    'New booking',
+    footer:      '© 2025 Boss Kayak Valsesia · <a href="#">Terms</a> · <a href="#">Privacy</a> · info@bossskayak.com',
+    errNome:     'Enter your first name',
+    errCognome:  'Enter your last name',
+    errNazionalita:'Select your nationality',
+    errTipoDoc:  'Select the document type',
+    errDoc:      'Enter the document number',
+    errTel:      'Enter your phone number',
+    errEmail:    'Enter a valid email address',
+    errStep1a:   'Please select a kayak.',
+    errStep1b:   'Please select rental dates.',
+    errStep1c:   'End date must be after start date.',
+    errStep1d:   'The selected kayak is not available for this period. Please choose different dates.',
+    errMetodo:   'Please select a payment method.',
+    errPrivacy:  'You must accept the rental terms and privacy policy.',
+    availOk:     (nome,ini,fine,gg)=>`✅ <strong>${nome}</strong> is available from <strong>${ini}</strong> to <strong>${fine}</strong> (${gg} day${gg>1?'s':''})`,
+    availKo:     nome=>`🚫 <strong>${nome}</strong> is not available for this period. Please try different dates.`,
+    availWarn:   'ℹ️ Select a kayak to check availability.',
+    availDate:   'End date must be equal to or after the start date.',
+    ppKayak:     (nome,tar)=>`🛶 ${nome}${tar?' — '+tar:''}`,
+    ppGg:        gg=>`📅 ${gg} day${gg>1?'s':''}`,
+    ppAssic:     (gg,amt)=>`🛡️ Insurance (€5 × ${gg} days)`,
+    ppTotAuto:   'Calculated total',
+    ppTot:       'TOTAL',
+    tipoDocSel:  '— Select type —',
+    tipoDocCI:   '🪪 ID Card',
+    tipoDocPP:   '📘 Passport',
+    tipoDocPat:  '🚗 Driving licence',
+    telHintPrefix: prefix=>`Prefix ${prefix} set automatically`,
+    telHintNoPrefix:'Enter full number with international prefix',
+    docHintDefault: 'Enter the number of the selected document',
+    nazSel:      '— Select —',
+    recapKayak:  'Kayak',
+    recapIni:    'Start date',
+    recapFine:   'End date',
+    recapGg:     'Days',
+    recapTar:    'Rate applied',
+    recapKayakCost:'Kayak rental',
+    recapAcc:    'Accessories',
+    recapAssic:  'Insurance',
+    recapAssicNo:'Not included',
+    recapTotale: 'Total',
+    recapAcconto:'Deposit (20%)',
+    recapSaldo:  'Balance on collection',
+    infoCartaTxt: (amt,ref)=>`You will receive a SumUp payment link to pay the <strong>€${amt}</strong> deposit within 48 hours.`,
+    infoPaypalTxt:(amt,email,ref)=>`Send <strong>€${amt}</strong> to our PayPal: <strong>${email}</strong><br>Reference: ${ref}`,
+    infoBonificoTxt:(amt,iban,int,ref)=>`Please transfer <strong>€${amt}</strong> to:<br>Account name: <strong>${int}</strong><br>IBAN: <code>${iban}</code><br>Reference: <strong>DEPOSIT ${ref}</strong>`,
+    payTotLabel: 'Total rental',
+    payAccLabel: 'Deposit required (20%)',
+    paySaldoLabel:'Balance on collection',
+    privacyText: lang=>`I accept the <a href="#" onclick="openRegModal('${lang}');return false" style="color:var(--river);font-weight:600;">rental terms</a> and the <a href="#" onclick="openPrivacyModal('${lang}');return false" style="color:var(--river);font-weight:600;">privacy policy</a> of Boss Kayak Valsesia. I confirm I have read all conditions. *`,
+    successSub:  nome=>`Thank you <strong>${nome}</strong>! Your booking request has been received.<br>Check your email — you will receive payment instructions within a few minutes.`,
+    successNote2:'<strong>Please note:</strong> your booking is confirmed once the 20% deposit is paid.<br>You have <strong>48 hours</strong> to complete the payment.',
+  }
+};
+
+function t(key,...args){
+  const d=I18N[LANG]||I18N.it;
+  const v=d[key];
+  if(typeof v==='function') return v(...args);
+  return v||key;
+}
+
+function setLang(lang){
+  LANG=lang;
+  localStorage.setItem('bk_lang',lang);
+  applyLang();
+}
+
+function applyLang(){
+  const d=I18N[LANG]||I18N.it;
+  // Bottoni lingua
+  const btnIt=document.getElementById('btn-it');
+  const btnEn=document.getElementById('btn-en');
+  if(btnIt&&btnEn){
+    if(LANG==='it'){
+      btnIt.style.borderColor='var(--gold)';btnIt.style.color='var(--gold)';
+      btnEn.style.borderColor='rgba(255,255,255,.3)';btnEn.style.color='rgba(255,255,255,.5)';
+    } else {
+      btnEn.style.borderColor='var(--gold)';btnEn.style.color='var(--gold)';
+      btnIt.style.borderColor='rgba(255,255,255,.3)';btnIt.style.color='rgba(255,255,255,.5)';
+    }
+  }
+  // data-i18n (testo semplice)
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    if(d[k]!==undefined && typeof d[k]!=='function') el.textContent=d[k];
+  });
+  // data-i18n-html (HTML)
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{
+    const k=el.getAttribute('data-i18n-html');
+    if(d[k]!==undefined && typeof d[k]!=='function') el.innerHTML=d[k];
+  });
+  // Titolo pagina
+  document.title=LANG==='en'?'Boss Kayak Valsesia — Book Online':'Boss Kayak Valsesia — Prenota Online';
+  // Placeholder campi
+  document.getElementById('fNome')&&(document.getElementById('fNome').placeholder=LANG==='en'?'John':'Mario');
+  document.getElementById('fCognome')&&(document.getElementById('fCognome').placeholder=LANG==='en'?'Smith':'Rossi');
+  document.getElementById('fNote')&&(document.getElementById('fNote').placeholder=LANG==='en'?'E.g. children on board, special requests…':'Es. bambini a bordo, richieste speciali…');
+  document.getElementById('fEmail')&&(document.getElementById('fEmail').placeholder=LANG==='en'?'john.smith@email.com':'mario.rossi@email.com');
+  // Select tipo documento
+  const tipoDoc=document.getElementById('fTipoDoc');
+  if(tipoDoc&&tipoDoc.options.length>=4){
+    tipoDoc.options[0].text=d.tipoDocSel;
+    tipoDoc.options[1].text=d.tipoDocCI;
+    tipoDoc.options[2].text=d.tipoDocPP;
+    tipoDoc.options[3].text=d.tipoDocPat;
+  }
+  // Select nazionalità prima opzione
+  const fNaz=document.getElementById('fNazionalita');
+  if(fNaz&&fNaz.options[0]) fNaz.options[0].text=d.nazSel;
+  // Privacy checkbox
+  const privSpan=document.querySelector('.privacy-check span');
+  if(privSpan) privSpan.innerHTML=d.privacyText(LANG);
+  // Paypal/Bonifico/Carta info boxes
+  const infoCarta=document.getElementById('infoCarta');
+  const infoPaypal=document.getElementById('infoPaypal');
+  const infoBonifico=document.getElementById('infoBonifico');
+  if(infoCarta) infoCarta.innerHTML=LANG==='en'
+    ?`<strong>💳 Card payment via SumUp</strong><br>After confirmation you will receive a secure SumUp payment link to pay the 20% deposit. Payment must be completed within 48 hours.`
+    :`<strong>💳 Pagamento tramite SumUp</strong><br>Dopo la conferma riceverai via email un link di pagamento sicuro SumUp per versare l'acconto del 20%. Il pagamento deve essere completato entro 48 ore.`;
+  if(infoPaypal) infoPaypal.innerHTML=LANG==='en'
+    ?`<strong>🔵 PayPal payment</strong><br>After confirmation you will receive instructions to send the 20% deposit to our PayPal account: <code>${EMAILJS_CONFIG.paypalEmail}</code>. Payment must be completed within 48 hours.`
+    :`<strong>🔵 Pagamento tramite PayPal</strong><br>Dopo la conferma riceverai le istruzioni per inviare l'acconto del 20% al nostro account PayPal: <code>${EMAILJS_CONFIG.paypalEmail}</code>. Il pagamento deve essere completato entro 48 ore.`;
+  if(infoBonifico) infoBonifico.innerHTML=LANG==='en'
+    ?`<strong>🏦 Bank transfer</strong><br>After confirmation you will receive the IBAN details. Transfer must be made within 48 hours with reference: <strong>DEPOSIT + your email</strong>.`
+    :`<strong>🏦 Pagamento tramite Bonifico Bancario</strong><br>Dopo la conferma riceverai i dati IBAN. Bonifico da effettuare entro 48 ore con causale: <strong>ACCONTO + tua email</strong>.`;
+  // Riepilogo totale label
+  const payTotEl=document.querySelector('.recap-total .tl');
+  if(payTotEl) payTotEl.textContent=d.totLabel;
+  // Success testi (se success è visibile)
+  const successPEl=document.querySelector('#successPanel p');
+  if(successPEl&&STATE&&STATE.nome) successPEl.innerHTML=d.successSub(STATE.nome);
+  const successNote2=document.querySelector('#successPanel p:nth-of-type(2)');
+  if(successNote2) successNote2.innerHTML=d.successNote2;
+  // Hint telefono
+  const telHint=document.getElementById('telHint');
+  if(telHint){
+    const prefix=document.getElementById('telPrefix')?.textContent;
+    if(prefix&&prefix!=='🌍') telHint.textContent=d.telHintPrefix(prefix);
+    else telHint.textContent=d.telHintNoPrefix;
+  }
+  // Hint documento
+  const docHint=document.getElementById('docHint');
+  if(docHint&&!document.getElementById('fTipoDoc')?.value) docHint.textContent=d.docHintDefault;
+  // Aggiorna testi errori
+  const errMap={errNome:'errNome',errCognome:'errCognome',errNazionalita:'errNazionalita',errTipoDoc:'errTipoDoc',errDoc:'errDoc',errTel:'errTel',errEmail:'errTel'};
+  ['errNome','errCognome','errNazionalita','errTipoDoc','errDoc','errTel','errEmail'].forEach(k=>{
+    const el=document.getElementById(k);
+    if(el&&d[k]) el.textContent=d[k];
+  });
+  // Kayak tags
+  if(typeof renderKayakGrid==='function') renderKayakGrid();
+  // Prezzi
+  if(typeof updatePricePreview==='function') updatePricePreview();
+  if(typeof updateRecap==='function' && STATE.kayak) updateRecap();
+}
+
+// Applica lingua all'avvio
+document.addEventListener('DOMContentLoaded',()=>{
+  applyLang();
+});
+
+// ── STATO GLOBALE ──
+let STATE = {
+  step: 1,
+  kayak: null,          // oggetto kayak selezionato
+  dataIni: '',
+  dataFine: '',
+  gg: 0,
+  tariffa: null,        // {id, label, p}
+  prezzoKayak: 0,
+  assicurazione: false,
+  assicImporto: 0,
+  totale: 0,
+  acconto: 0,
+  saldo: 0,
+  // Dati personali
+  nome: '', cognome: '', nazionalita: '', documento: '', telefono: '', email: '', note: '',
+  // Pagamento
+  metodoPagamento: '',
+  // Riferimento
+  refCode: '',
+};
+
+// ── TARIFFE (stessa logica del gestionale admin) ──
+const T = {
+  standard:[
+    {id:'hd',label:'½ giornata',gg:.5,p:25},
+    {id:'1g',label:'1 giorno',gg:1,p:40},
+    {id:'2g',label:'2 giorni',gg:2,p:75},
+    {id:'3g',label:'3 giorni',gg:3,p:114},
+    {id:'4g',label:'4 giorni',gg:4,p:152},
+    {id:'5g',label:'5 giorni',gg:5,p:190},
+    {id:'6g',label:'6 giorni',gg:6,p:210},
+    {id:'7g',label:'7 giorni',gg:7,p:245},
+    {id:'8g',label:'8 giorni',gg:8,p:280},
+    {id:'9g',label:'9 giorni',gg:9,p:315},
+    {id:'10g',label:'10 giorni',gg:10,p:300},
+    {id:'14g',label:'14 giorni',gg:14,p:420},
+  ],
+  antix:[
+    {id:'hd',label:'½ giornata',gg:.5,p:30},
+    {id:'1g',label:'1 giorno',gg:1,p:45},
+    {id:'2g',label:'2 giorni',gg:2,p:85},
+    {id:'3g',label:'3 giorni',gg:3,p:129},
+    {id:'4g',label:'4 giorni',gg:4,p:172},
+    {id:'5g',label:'5 giorni',gg:5,p:215},
+    {id:'6g',label:'6 giorni',gg:6,p:240},
+    {id:'7g',label:'7 giorni',gg:7,p:280},
+    {id:'8g',label:'8 giorni',gg:8,p:320},
+    {id:'9g',label:'9 giorni',gg:9,p:360},
+    {id:'10g',label:'10 giorni',gg:10,p:350},
+    {id:'14g',label:'14 giorni',gg:14,p:490},
+  ],
+  drago:[
+    {id:'hd',label:'½ giornata',gg:.5,p:20},
+    {id:'1g',label:'1 giorno',gg:1,p:35},
+    {id:'2g',label:'2 giorni',gg:2,p:65},
+    {id:'3g',label:'3 giorni',gg:3,p:99},
+    {id:'4g',label:'4 giorni',gg:4,p:132},
+    {id:'5g',label:'5 giorni',gg:5,p:165},
+    {id:'6g',label:'6 giorni',gg:6,p:180},
+    {id:'7g',label:'7 giorni',gg:7,p:210},
+    {id:'8g',label:'8 giorni',gg:8,p:240},
+    {id:'9g',label:'9 giorni',gg:9,p:270},
+    {id:'10g',label:'10 giorni',gg:10,p:250},
+    {id:'14g',label:'14 giorni',gg:14,p:350},
+  ],
+};
+function getTar(nome){
+  if(!nome) return T.standard;
+  const n = nome.toLowerCase();
+  if(n.includes('antix')) return T.antix;
+  if(n.includes('drago')||n.includes('naga')||n.includes('kush')||
+     (n.includes('drx'))||(n.includes('drs')&&!n.includes('drago'))) return T.drago;
+  return T.standard;
+}
+
+// ── LETTURA localStorage (gestionale admin usa chiave bk_v8) ──
+function loadAdminData(){
+  try {
+    const raw = localStorage.getItem('bk_v8');
+    if(raw) return JSON.parse(raw);
+  } catch(e){}
+  return null;
+}
+
+function getKayakList(){
+  // 1. Usa dati Firebase se disponibili
+  if(_fbKayak && _fbKayak.length) return _fbKayak;
+  // 2. Fallback: localStorage (stesso PC del gestionale)
+  const data = loadAdminData();
+  if(data && data.kayak && data.kayak.length) return data.kayak;
+  // 3. Demo list
+  return [
+    {id:'k_demo1',nome:'Waka Steeze',brand:'Waka',cat:'creek',qty:2,foto:''},
+    {id:'k_demo2',nome:'Jackson Flow L',brand:'Jackson',cat:'river',qty:1,foto:''},
+    {id:'k_demo3',nome:'Dragorossi Naga',brand:'Dragorossi',cat:'river',qty:1,foto:''},
+    {id:'k_demo4',nome:'Pyranha ReactR S',brand:'Pyranha',cat:'creek',qty:3,foto:''},
+  ];
+}
+
+function getPrenotazioni(){
+  // 1. Usa dati Firebase se disponibili
+  if(_fbPren) return _fbPren;
+  // 2. Fallback: localStorage
+  const data = loadAdminData();
+  return (data && data.pren) ? data.pren : [];
+}
+
+// ── CONTROLLO DISPONIBILITA' (stessa logica admin isAvail) ──
+function isAvailable(modello, ini, fine){
+  const pren = getPrenotazioni();
+  const d1 = new Date(ini), d2 = new Date(fine);
+  const kayaks = getKayakList();
+  const k = kayaks.find(x=>x.nome===modello);
+  const qty = k ? (k.qty||1) : 1;
+
+  const conflitti = pren.filter(p=>{
+    if(p.modello !== modello) return false;
+    if(['cancellata','annullata'].includes(p.stato)) return false;
+    const s = new Date(p.inizio), e = new Date(p.fine);
+    return d1<=e && d2>=s;
+  });
+  return conflitti.length < qty;
+}
+
+function getConflitti(modello, ini, fine){
+  const pren = getPrenotazioni();
+  const d1 = new Date(ini), d2 = new Date(fine);
+  return pren.filter(p=>{
+    if(p.modello !== modello) return false;
+    if(['cancellata','annullata'].includes(p.stato)) return false;
+    const s = new Date(p.inizio), e = new Date(p.fine);
+    return d1<=e && d2>=s;
+  });
+}
+
+// ── RENDER GRIGLIA KAYAK ──
+function renderKayakGrid(){
+  const kayaks = getKayakList();
+  const grid = document.getElementById('kayakGrid');
+  if(!kayaks.length){
+    grid.innerHTML='<p style="color:var(--txs)">Nessun kayak disponibile al momento.</p>';
+    return;
+  }
+  const sorted = [...kayaks].sort((a,b)=>(a.brand||'').localeCompare(b.brand||'')||a.nome.localeCompare(b.nome));
+  const catLabel = {creek:'Playboat / Creek',river:'River Running',freestyle:'Freestyle'};
+
+  grid.innerHTML = sorted.map(k=>{
+    const tar = getTar(k.nome);
+    const prezzo = tar[1]?.p || tar[0]?.p || 0;
+    const imgSrc = k.foto
+      ? `<img class="kayak-img" src="${k.foto}" alt="${k.nome}" onerror="this.style.display='none'">`
+      : `<div style="height:110px;background:linear-gradient(135deg,var(--navy2),var(--navy3));display:flex;align-items:center;justify-content:center;font-size:36px">🛶</div>`;
+
+    return `<div class="kayak-card" id="kc_${k.id}" onclick="selectKayak('${k.id}')">
+      ${imgSrc}
+      <div class="kayak-info">
+        <div class="kayak-brand">${k.brand||''}</div>
+        <div class="kayak-name">${k.nome}${k.taglia?' · '+k.taglia:''}</div>
+        <span class="kayak-tag">${catLabel[k.cat]||k.cat||'kayak'}</span>
+        <div class="kayak-avail">da €${prezzo}/giorno</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectKayak(id){
+  const kayaks = getKayakList();
+  const k = kayaks.find(x=>x.id===id);
+  if(!k) return;
+  STATE.kayak = k;
+  // Update UI
+  document.querySelectorAll('.kayak-card').forEach(c=>c.classList.remove('selected'));
+  const el = document.getElementById('kc_'+id);
+  if(el) el.classList.add('selected');
+  onDateChange();
+}
+
+// ── CALCOLO GIORNI ──
+function calcGg(ini, fine){
+  if(!ini||!fine) return 0;
+  const d1 = new Date(ini), d2 = new Date(fine);
+  const diff = Math.round((d2-d1)/86400000)+1;
+  return diff>0?diff:0;
+}
+
+// ── RENDER TARIFFE ──
+function renderTarGrid(){
+  if(!STATE.kayak||!STATE.gg) { document.getElementById('tarSection').style.display='none'; return; }
+  const tar = getTar(STATE.kayak.nome);
+  const gg = STATE.gg;
+
+  // Trova la tariffa più vicina ai giorni
+  const closest = tar.reduce((best,t)=>Math.abs((t.gg||1)-gg)<Math.abs((best.gg||1)-gg)?t:best, tar[0]);
+
+  document.getElementById('tarGrid').innerHTML = tar.map(t=>`
+    <div class="tar-btn${t.id===closest.id?' sel':''}" onclick="selectTariffa('${t.id}')">
+      <div class="td">${t.label}</div>
+      <div class="tp">€${t.p}</div>
+    </div>`).join('');
+  document.getElementById('tarSection').style.display='block';
+
+  // Seleziona la più vicina in automatico
+  if(!STATE.tariffa || !tar.find(t=>t.id===STATE.tariffa.id)){
+    selectTariffa(closest.id, true);
+  }
+}
+
+function selectTariffa(id, silent){
+  if(!STATE.kayak) return;
+  const tar = getTar(STATE.kayak.nome);
+  const t = tar.find(x=>x.id===id);
+  if(!t) return;
+  STATE.tariffa = {id:t.id, label:t.label, p:t.p};
+  STATE.prezzoKayak = t.p;
+
+  // ── Aggiorna automaticamente giorni e data fine ──
+  if(!silent && t.gg >= 1){
+    const gg = Math.round(t.gg); // ½g = 0 giorni → non cambia data
+    const ini = document.getElementById('fDataIni').value;
+    if(ini && gg >= 1){
+      const d = new Date(ini);
+      d.setDate(d.getDate() + gg - 1); // es. 1 maggio + 3gg - 1 = 3 maggio
+      const fine = d.toISOString().split('T')[0];
+      document.getElementById('fDataFine').value = fine;
+      STATE.dataFine = fine;
+      STATE.gg = gg;
+      // Aggiorna disponibilità e preview
+      onDateChange();
+      return; // onDateChange chiama già updatePricePreview
+    }
+  }
+
+  if(!silent){
+    document.querySelectorAll('.tar-btn').forEach(b=>b.classList.toggle('sel',b.getAttribute('onclick').includes("'"+id+"'")));
+  }
+  updatePricePreview();
+}
+
+// ── AGGIORNAMENTO PREZZI ──
+function updatePricePreview(){
+  const gg = STATE.gg;
+  const prezzoKayak = STATE.prezzoKayak || 0;
+  const assic = STATE.assicurazione ? 5*gg : 0;
+  const totale = prezzoKayak + assic;
+
+  STATE.assicImporto = assic;
+  STATE.totale = totale;
+  STATE.acconto = Math.ceil(totale*0.20);
+  STATE.saldo = totale - STATE.acconto;
+
+  const preview = document.getElementById('pricePreview');
+  if(!prezzoKayak||!gg){ preview.classList.remove('show'); return; }
+
+  let rows='';
+  if(STATE.kayak) rows += `<div class="pp-row"><span>🛶 ${STATE.kayak.nome}${STATE.tariffa?' — '+STATE.tariffa.label:''}</span><span style="font-family:'DM Mono',monospace;font-weight:700">€${prezzoKayak}</span></div>`;
+  rows += `<div class="pp-row"><span>📅 ${gg} giorno${gg>1?'i':''}</span><span></span></div>`;
+  if(assic>0) rows += `<div class="pp-row"><span>🛡️ Assicurazione (€5 × ${gg}gg)</span><span style="font-family:'DM Mono',monospace">€${assic}</span></div>`;
+  rows += '<hr class="pp-sep">';
+  rows += `<div class="pp-row"><span style="font-weight:700">Totale</span><span class="pp-total">€${totale}</span></div>`;
+
+  document.getElementById('ppRows').innerHTML = rows;
+  preview.classList.add('show');
+}
+
+// ── CAMBIO DATE ──
+function onDateChange(){
+  const ini = document.getElementById('fDataIni').value;
+  const fine = document.getElementById('fDataFine').value;
+  STATE.dataIni = ini;
+  STATE.dataFine = fine;
+  STATE.gg = calcGg(ini, fine);
+
+  const box = document.getElementById('availBox');
+  box.className = 'avail-box';
+  box.style.display='none';
+
+  if(!ini||!fine) { renderTarGrid(); updatePricePreview(); return; }
+  if(new Date(fine)<new Date(ini)){
+    box.className='avail-box ko'; box.style.display='flex';
+    box.innerHTML='⚠️ '+t('availDate');
+    return;
+  }
+
+  // Min date = oggi
+  const oggi = new Date().toISOString().split('T')[0];
+  if(ini<oggi){
+    document.getElementById('fDataIni').value='';
+    STATE.dataIni=''; return;
+  }
+
+  if(STATE.kayak){
+    const ok = isAvailable(STATE.kayak.nome, ini, fine);
+    if(ok){
+      box.className='avail-box ok'; box.style.display='flex';
+      box.innerHTML=t('availOk',STATE.kayak.nome,fmt(ini),fmt(fine),STATE.gg);
+    } else {
+      box.className='avail-box ko'; box.style.display='flex';
+      box.innerHTML=t('availKo',STATE.kayak.nome);
+    }
+  } else {
+    box.className='avail-box warn'; box.style.display='flex';
+    box.innerHTML=t('availWarn');
+  }
+
+  renderTarGrid();
+  updatePricePreview();
+}
+
+function fmt(d){ if(!d) return '—'; const p=d.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; }
+
+// ── NAVIGAZIONE STEP ──
+function gotoStep(n){
+  if(n>=STATE.step) return; // può solo tornare indietro
+  STATE.step = n;
+  renderStep();
+}
+
+function nextStep(dir){
+  // dir: 0=indietro, 1=avanti da step1, 2=avanti da step2, 3=avanti da step3
+  const STEP_BACK = {1:0, 2:1, 3:2};
+  if(dir===0){ STATE.step--; renderStep(); return; }
+  if(dir===1 && !validateStep1()) return;
+  if(dir===2 && !validateStep2()) return;
+  if(dir===3 && !validateStep3()) return;
+
+  if(dir===1) { STATE.step=2; renderStep(); }
+  else if(dir===2) { STATE.step=3; updateRecap(); renderStep(); }
+  else if(dir===3) { STATE.step=4; updatePayStep(); renderStep(); }
+}
+
+function renderStep(){
+  document.querySelectorAll('.bk-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bk-step').forEach((s,i)=>{
+    s.className='bk-step'+(i+1===STATE.step?' active':i+1<STATE.step?' done':'');
+  });
+  const panel = document.getElementById('panel'+STATE.step);
+  if(panel) { panel.classList.add('active'); window.scrollTo({top:120,behavior:'smooth'}); }
+}
+
+// ── VALIDAZIONI ──
+function validateStep1(){
+  const err = document.getElementById('errStep1');
+  err.classList.remove('show');
+  if(!STATE.kayak){ err.textContent='Seleziona un kayak.'; err.classList.add('show'); return false; }
+  if(!STATE.dataIni||!STATE.dataFine){ err.textContent='Seleziona le date di noleggio.'; err.classList.add('show'); return false; }
+  if(STATE.gg<1){ err.textContent='La data di fine deve essere successiva a quella di inizio.'; err.classList.add('show'); return false; }
+  if(!isAvailable(STATE.kayak.nome, STATE.dataIni, STATE.dataFine)){
+    err.textContent=t('errStep1d');
+    err.classList.add('show'); return false;
+  }
+  if(!STATE.prezzoKayak){
+    // Se non è stata selezionata tariffa, prendo la più vicina ai giorni
+    const tar = getTar(STATE.kayak.nome);
+    const closest = tar.reduce((best,t)=>Math.abs((t.gg||1)-STATE.gg)<Math.abs((best.gg||1)-STATE.gg)?t:best, tar[0]);
+    selectTariffa(closest.id, true);
+  }
+  return true;
+}
+
+function showFieldErr(id, show, msg){
+  const el = document.getElementById('err'+id);
+  const inp = document.getElementById('f'+id);
+  if(!el||!inp) return;
+  el.style.display = show?'block':'none';
+  el.textContent = msg||el.textContent;
+  inp.classList.toggle('error', show);
+}
+
+function validateStep2(){
+  let ok=true;
+  const checks=[
+    ['Nome', v=>v.trim().length>0],
+    ['Cognome', v=>v.trim().length>0],
+    ['Nazionalita', v=>v!=''],
+    ['TipoDoc', v=>v!=''],
+    ['Doc', v=>v.trim().length>2],
+    ['Tel', v=>v.trim().length>5],
+    ['Email', v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)],
+  ];
+  checks.forEach(([id,fn])=>{
+    const v = document.getElementById('f'+id)?.value||'';
+    const bad=!fn(v);
+    showFieldErr(id, bad);
+    if(bad) ok=false;
+  });
+  const err = document.getElementById('errStep2');
+  err.classList.toggle('show',!ok);
+  if(ok){
+    STATE.nome = document.getElementById('fNome').value.trim();
+    STATE.cognome = document.getElementById('fCognome').value.trim();
+    STATE.nazionalita = document.getElementById('fNazionalita').value;
+    STATE.tipoDocumento = document.getElementById('fTipoDoc').value;
+    STATE.documento = document.getElementById('fDoc').value.trim().toUpperCase();
+    const prefix = document.getElementById('telPrefix')?.textContent||'';
+    const telVal = document.getElementById('fTel').value.trim();
+    // Combina prefisso + numero (evita duplicati se l'utente lo ha già inserito)
+    STATE.telefono = (prefix && prefix!=='🌍' && !telVal.startsWith('+'))
+      ? prefix + ' ' + telVal
+      : telVal;
+    STATE.email = document.getElementById('fEmail').value.trim().toLowerCase();
+    STATE.note = document.getElementById('fNote').value.trim();
+  }
+  return ok;
+}
+
+function validateStep3(){ return true; }
+
+// ── AGGIORNA RIEPILOGO (step 3) ──
+function updateRecap(){
+  STATE.assicurazione = document.getElementById('fAssic')?.checked||false;
+  const gg = STATE.gg;
+  const prezzoKayak = STATE.prezzoKayak||0;
+  const assicImporto = STATE.assicurazione ? 5*gg : 0;
+  STATE.assicImporto = assicImporto;
+  STATE.totale = prezzoKayak + assicImporto;
+  STATE.acconto = Math.ceil(STATE.totale*0.20);
+  STATE.saldo = STATE.totale - STATE.acconto;
+
+  const rows = [
+    [t('recapKayak'), `${STATE.kayak?.nome||'—'}${STATE.kayak?.taglia?' · '+STATE.kayak.taglia:''}`],
+    [t('recapIni'), fmt(STATE.dataIni)],
+    [t('recapFine'), fmt(STATE.dataFine)],
+    [t('recapGg'), `${gg} ${LANG==='en'?'day'+(gg>1?'s':''):'giorno'+(gg>1?'i':'')}`],
+    [t('recapTar'), STATE.tariffa?.label||'—'],
+    [t('recapKayakCost'), `€${prezzoKayak}`],
+    ...(assicImporto>0?[[t('recapAssic'), `€${assicImporto}`]]:[[t('recapAssic'),t('recapAssicNo')]]),
+  ];
+  document.getElementById('recapBody').innerHTML = rows.map(([l,v])=>
+    `<div class="recap-row"><span class="rl">${l}</span><span class="rv">${v}</span></div>`
+  ).join('');
+  document.getElementById('recapTot').textContent = `€${STATE.totale}`;
+}
+
+// ── AGGIORNA STEP PAGAMENTO ──
+function updatePayStep(){
+  document.getElementById('payTot').textContent = `€${STATE.totale}`;
+  document.getElementById('payAcconto').textContent = `€${STATE.acconto}`;
+  document.getElementById('paySaldo').textContent = `€${STATE.saldo}`;
+  // Aggiorna label in lingua
+  const ptl=document.querySelector('#panel4 .recap-body .recap-row:nth-child(1) .rl');
+  const pal=document.querySelector('#panel4 .recap-body .recap-row:nth-child(2) .rl');
+  const psl=document.querySelector('#panel4 .recap-body .recap-row:nth-child(3) .rl');
+  if(ptl) ptl.textContent=t('payTotLabel');
+  if(pal) pal.textContent=t('payAccLabel');
+  if(psl) psl.textContent=t('paySaldoLabel');
+}
+
+// ── SELEZIONA METODO PAGAMENTO ──
+function selectPay(m){
+  STATE.metodoPagamento = m;
+  ['carta','paypal','bonifico'].forEach(x=>{
+    document.getElementById('pc'+x.charAt(0).toUpperCase()+x.slice(1))?.classList.toggle('selected',x===m);
+    document.getElementById('info'+x.charAt(0).toUpperCase()+x.slice(1))?.classList.toggle('show',x===m);
+  });
+}
+
+// ── GENERA CODICE RIFERIMENTO ──
+function genRef(){
+  const d=new Date();
+  return 'BK-'+d.getFullYear().toString().slice(-2)+(d.getMonth()+1).toString().padStart(2,'0')+d.getDate().toString().padStart(2,'0')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+}
+
+// ── SALVA PRENOTAZIONE (Firebase + localStorage fallback) ──
+async function saveToAdmin(){
+  const booking = {
+    id: Date.now(),
+    nome: STATE.nome+' '+STATE.cognome,
+    email: STATE.email,
+    modello: STATE.kayak?.nome||'',
+    inizio: STATE.dataIni,
+    fine: STATE.dataFine,
+    gg: STATE.gg,
+    prezzo_kayak: STATE.prezzoKayak,
+    costo_acc: 0,
+    assic: STATE.assicImporto,
+    totale: STATE.totale,
+    acconto: 0,
+    saldo: STATE.totale,
+    metodo: STATE.metodoPagamento,
+    stato: 'in_attesa',
+    note: `[ONLINE ${STATE.refCode}] Tel:${STATE.telefono} Doc:${STATE.tipoDocumento||''} ${STATE.documento} Naz:${STATE.nazionalita}${STATE.note?' - '+STATE.note:''}`,
+    color: '#F59E0B',
+    accessori: [],
+    tariffa: STATE.tariffa?.id||'',
+    tariffa_label: STATE.tariffa?.label||'',
+    assicurazione: STATE.assicImporto>0,
+    fonte: 'online',
+    refCode: STATE.refCode,
+  };
+  // 1. Salva su Firebase con timeout 6 sec
+  if(fbEnabled){
+    try{
+      await Promise.race([
+        fbSaveBooking(booking),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error('fb timeout')),6000))
+      ]);
+    }catch(e){ console.warn('Firebase save failed:', e.message); }
+  }
+  // 2. Salva su localStorage (fallback + compatibilità gestionale locale)
+  try{
+    const raw = localStorage.getItem('bk_v8');
+    const data = raw ? JSON.parse(raw) : {kayak:[],acc:[],pren:[],nid:100};
+    if(!data.pren) data.pren=[];
+    data.nid = (data.nid||100)+1;
+    booking.id = data.nid;
+    data.pren.unshift(booking);
+    data.pren.sort((a,b)=>new Date(a.inizio)-new Date(b.inizio));
+    localStorage.setItem('bk_v8', JSON.stringify(data));
+  }catch(e){ console.warn('localStorage save failed:', e); }
+}
+
+// ── INVIO EMAIL (EmailJS) ──
+async function sendEmails(){
+  const payLabels = {carta:'💳 Carta / SumUp',paypal:'🔵 PayPal',bonifico:'🏦 Bonifico'};
+  const payInstruzioni = {
+    carta:`Riceverai un link di pagamento SumUp per versare l'acconto di €${STATE.acconto} entro 48 ore.`,
+    paypal:`Invia €${STATE.acconto} al nostro PayPal: <strong>${EMAILJS_CONFIG.paypalEmail}</strong><br>Causale: ${STATE.refCode}`,
+    bonifico:`Effettua un bonifico di €${STATE.acconto} a:<br>Intestatario: <strong>${EMAILJS_CONFIG.intestatario}</strong><br>IBAN: <code>${EMAILJS_CONFIG.iban}</code><br>Causale: <strong>ACCONTO ${STATE.refCode}</strong>`,
+  };
+
+  const common = {
+    ref_code: STATE.refCode,
+    nome_completo: STATE.nome+' '+STATE.cognome,
+    kayak_nome: STATE.kayak?.nome||'',
+    data_inizio: fmt(STATE.dataIni),
+    data_fine: fmt(STATE.dataFine),
+    giorni: String(STATE.gg),
+    tariffa_label: STATE.tariffa?.label||'',
+    prezzo_kayak: '€'+STATE.prezzoKayak,
+    assicurazione: STATE.assicImporto>0?'Inclusa (€'+STATE.assicImporto+')':'Non inclusa',
+    totale: '€'+STATE.totale,
+    acconto: '€'+STATE.acconto,
+    saldo: '€'+STATE.saldo,
+    metodo_pagamento: payLabels[STATE.metodoPagamento]||STATE.metodoPagamento,
+    istruzioni_pagamento: payInstruzioni[STATE.metodoPagamento]||'',
+    email_cliente: STATE.email,
+    telefono: STATE.telefono,
+    documento: STATE.documento,
+    nazionalita: STATE.nazionalita,
+    note_cliente: STATE.note||'—',
+  };
+
+  // Email al cliente
+  await emailjs.send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.templateCliente, {
+    ...common, to_email: STATE.email, to_name: STATE.nome,
+  });
+
+  // Email all'admin
+  await emailjs.send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.templateAdmin, {
+    ...common, to_email: EMAILJS_CONFIG.emailAdmin, to_name: 'Boss Kayak',
+  });
+}
+
+// ── SUBMIT PRENOTAZIONE ──
+function spinnerStop(){
+  document.getElementById('btnConfermaLabel').style.display='inline';
+  document.getElementById('btnConfermaSpinner').style.display='none';
+  document.getElementById('btnConferma').disabled=false;
+}
+
+async function submitBooking(){
+  const privacy = document.getElementById('fPrivacy')?.checked;
+  const err = document.getElementById('errStep4');
+  err.classList.remove('show');
+
+  if(!STATE.metodoPagamento){
+    err.textContent=t('errMetodo'); err.classList.add('show'); return;
+  }
+  if(!privacy){
+    err.textContent=t('errPrivacy'); err.classList.add('show'); return;
+  }
+
+  // Mostra spinner
+  document.getElementById('btnConfermaLabel').style.display='none';
+  document.getElementById('btnConfermaSpinner').style.display='inline-block';
+  document.getElementById('btnConferma').disabled=true;
+
+  STATE.refCode = genRef();
+
+  try{
+    // Salva prenotazione (Firebase + localStorage) con timeout 8 sec
+    await Promise.race([
+      saveToAdmin(),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),8000))
+    ]);
+  }catch(e){
+    console.warn('saveToAdmin error:', e.message);
+    // Continua comunque — la prenotazione è salvata in localStorage
+  }
+
+  // Prova a inviare email (opzionale — non blocca il flusso)
+  let emailSent = false;
+  if(EMAILJS_CONFIG.publicKey !== 'LA_TUA_PUBLIC_KEY'){
+    try {
+      await Promise.race([
+        sendEmails(),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error('email timeout')),10000))
+      ]);
+      emailSent = true;
+    } catch(e){
+      console.warn('EmailJS error:', e.message);
+    }
+  }
+
+  // Ferma spinner
+  spinnerStop();
+
+  // Mostra pagina di conferma
+  document.querySelectorAll('.bk-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bk-step').forEach(s=>s.classList.add('done'));
+  const sp = document.getElementById('successPanel');
+  sp.classList.add('show');
+  document.getElementById('successRef').textContent = STATE.refCode;
+  document.getElementById('successNome').textContent = STATE.nome;
+  // Aggiorna testi success in lingua corrente
+  const spTitle = document.querySelector('#successPanel h2');
+  if(spTitle) spTitle.textContent = t('successTitle');
+  const spPs = document.querySelectorAll('#successPanel p');
+  if(spPs[0]) spPs[0].innerHTML = t('successSub', STATE.nome);
+  if(spPs[1]) spPs[1].innerHTML = t('successNote2');
+  const spNote = document.querySelector('#successPanel .note');
+  if(spNote) spNote.innerHTML = t('successNote');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── PREFISSO TELEFONICO AUTOMATICO ──
+function onNazChange(){
+  const sel = document.getElementById('fNazionalita');
+  const opt = sel.options[sel.selectedIndex];
+  const prefix = opt.getAttribute('data-prefix') || '';
+  const badge = document.getElementById('telPrefix');
+  const hint = document.getElementById('telHint');
+  if(prefix && prefix !== '+'){
+    badge.textContent = prefix;
+    badge.style.background = 'var(--navy)';
+    badge.style.color = 'var(--gold)';
+    if(hint) hint.textContent = t('telHintPrefix',prefix);
+    // Aggiorna placeholder numero
+    document.getElementById('fTel').placeholder = '340 1234567';
+  } else {
+    badge.textContent = '🌍';
+    badge.style.background = 'var(--bgs)';
+    badge.style.color = 'var(--txm)';
+    if(hint) hint.textContent = t('telHintNoPrefix');
+  }
+  // Aggiorna anche hint documento
+  onTipoDocChange();
+}
+
+// ── AGGIORNA HINT DOCUMENTO ──
+function onTipoDocChange(){
+  const tipo = document.getElementById('fTipoDoc')?.value || '';
+  const hint = document.getElementById('docHint');
+  const input = document.getElementById('fDoc');
+  if(!hint || !input) return;
+  const placeholders = {
+    "Carta d'identità": { ph: 'AA0000000', hint: 'Es. AA0000000 — 9 caratteri (lettere e numeri)' },
+    "Passaporto":       { ph: 'AA0000000', hint: 'Es. AA0000000 — formato internazionale' },
+    "Patente":          { ph: 'AA000AA00000A', hint: 'Es. RSSMNL80A01H501X — numero patente' },
+  };
+  const info = placeholders[tipo];
+  if(info){
+    input.placeholder = info.ph;
+    hint.textContent = info.hint;
+  } else {
+    input.placeholder = 'Es. AA0000000';
+    hint.textContent = t('docHintDefault');
+  }
+}
+
+// ── IMPOSTA MIN DATE ──
+function setMinDate(){
+  const oggi = new Date().toISOString().split('T')[0];
+  document.getElementById('fDataIni').min = oggi;
+  document.getElementById('fDataFine').min = oggi;
+}
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded',()=>{
+  applyLang();
+  renderKayakGrid();
+  setMinDate();
+});
+</script>
+
+<!-- ═══ MODALE REGOLAMENTO DI NOLEGGIO ═══ -->
+<div class="reg-overlay" id="regModal" onclick="closeRegModal(event)">
+  <div class="reg-modal">
+    <div class="reg-modal-header">
+      <h3 id="regModalTitle">Regolamento di Noleggio</h3>
+      <button class="reg-close" onclick="document.getElementById('regModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="reg-modal-body" id="regModalBody"></div>
+    <div class="reg-modal-footer">
+      <button class="bk-btn bk-btn-primary" data-i18n="modalAccept" onclick="document.getElementById('regModal').classList.remove('open')">
+        ✓ Ho letto e accetto
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Contenuto regolamento (dal PDF ufficiale Boss Kayak Valsesia)
+const REG_CONTENT = {
+  it: {
+    title: "Condizioni di Noleggio",
+    sections: [
+      ["1. Responsabilit\u00e0", "Il cliente \u00e8 responsabile del kayak e dell\u2019attrezzatura per tutta la durata del noleggio."],
+      ["2. Uso corretto", "Il cliente si impegna a utilizzare l\u2019attrezzatura con diligenza e nel rispetto delle norme di sicurezza."],
+      ["3. Restituzione", "Il kayak deve essere restituito entro l\u2019orario concordato; ritardi comportano costi aggiuntivi."],
+      ["4. Danni e perdita", "Eventuali danni o perdita sono a carico del cliente, salvo copertura assicurativa."],
+      ["5. Assicurazione", "L\u2019assicurazione copre solo danni accidentali e non include furto o perdita."],
+      ["6. Sicurezza", "Obbligo di giubbotto salvagente; vietato uso sotto alcol o droghe; vietato in condizioni meteo pericolose."],
+      ["7. Idoneit\u00e0 fisica", "Il cliente dichiara di essere in condizioni fisiche idonee alla pratica del kayak."],
+      ["8. Limitazione responsabilit\u00e0", "Boss Kayak non \u00e8 responsabile per uso improprio o violazione delle regole."],
+      ["9. Pagamenti", "Il pagamento pu\u00f2 essere richiesto anticipatamente; eventuali acconti non sono rimborsabili."]
+    ]
+  },
+  en: {
+    title: "Rental Terms & Conditions",
+    sections: [
+      ["1. Liability", "The customer is responsible for the kayak and equipment for the entire rental period."],
+      ["2. Proper use", "The customer agrees to use the equipment properly and follow all safety rules."],
+      ["3. Return", "The kayak must be returned on time; delays may incur extra charges."],
+      ["4. Damage & loss", "Any damage or loss is charged to the customer unless covered by insurance."],
+      ["5. Insurance", "Insurance covers accidental damage only and excludes theft or loss."],
+      ["6. Safety", "Life jacket mandatory; no alcohol or drugs; no use in unsafe weather conditions."],
+      ["7. Fitness", "The customer declares to be physically fit for kayaking."],
+      ["8. Limitation of liability", "Boss Kayak is not liable for improper use or rule violations."],
+      ["9. Payments", "Payment may be required in advance; deposits are non-refundable."]
+    ]
+  }
+};
+
+// Contenuto Privacy Policy (dal PDF ufficiale Boss Kayak — Art. 13 GDPR)
+const PRIVACY_CONTENT = {
+  it: {
+    title: "Informativa Privacy — Art. 13 GDPR",
+    sections: [
+      ["1. Titolare del trattamento", "Ai sensi dell’art. 13 del Regolamento (UE) 2016/679 (GDPR) e del D.Lgs. 196/2003, il titolare del trattamento è Boss Kayak."],
+      ["2. Tipologia di dati", "Dati personali comuni (identificativi, contatto, prenotazione)."],
+      ["3. Finalità del trattamento", "Esecuzione del contratto, obblighi legali, sicurezza e gestione del servizio."],
+      ["4. Base giuridica", "Art. 6 GDPR: esecuzione del contratto, obblighi legali e consenso ove richiesto."],
+      ["5. Modalità di trattamento", "Trattamento manuale e informatizzato nel rispetto dell’art. 32 GDPR (sicurezza)."],
+      ["6. Conservazione", "Conservazione per il tempo previsto dalla normativa fiscale e civile vigente."],
+      ["7. Comunicazione dati", "Comunicazione a soggetti autorizzati ai sensi dell’art. 28 GDPR e autorità competenti."],
+      ["8. Trasferimento extra UE", "Eventuali trasferimenti extra UE avvengono nel rispetto degli artt. 44-49 GDPR."],
+      ["9. Diritti dell’interessato", "Diritti ex artt. 15-22 GDPR (accesso, rettifica, cancellazione, limitazione, opposizione, portabilità)."],
+      ["10. Reclamo", "Reclamo al Garante Privacy ai sensi dell’art. 77 GDPR."],
+      ["11. Natura del conferimento", "Il conferimento è necessario per la conclusione del contratto."],
+      ["12. Cookie", "Utilizzo di cookie tecnici ai sensi del D.Lgs. 196/2003 e Direttiva ePrivacy."]
+    ]
+  },
+  en: {
+    title: "Privacy Policy — Art. 13 GDPR",
+    sections: [
+      ["1. Data Controller", "Pursuant to Art. 13 of Regulation (EU) 2016/679 (GDPR), the data controller is Boss Kayak."],
+      ["2. Types of Data", "Personal data including identification, contact and booking details."],
+      ["3. Purpose", "Contract execution, legal obligations, safety and service management."],
+      ["4. Legal Basis", "Art. 6 GDPR: contract, legal obligations and consent."],
+      ["5. Processing Methods", "Processing carried out manually and electronically under Art. 32 GDPR."],
+      ["6. Data Retention", "Data retained as required by applicable laws."],
+      ["7. Data Sharing", "Data shared with authorized processors under Art. 28 GDPR and authorities."],
+      ["8. Data Transfer", "Transfers outside EU comply with Arts. 44-49 GDPR."],
+      ["9. Data Subject Rights", "Rights under Arts. 15-22 GDPR (access, rectification, erasure, restriction, objection, portability)."],
+      ["10. Complaint", "Complaint to Data Protection Authority under Art. 77 GDPR."],
+      ["11. Data Provision", "Data provision is necessary to execute the contract."],
+      ["12. Cookies", "Use of technical cookies in compliance with applicable laws."]
+    ]
+  }
+};
+
+
+function openPrivacyModal(lang){
+  const data = PRIVACY_CONTENT[lang] || PRIVACY_CONTENT['it'];
+  document.getElementById('regModalTitle').textContent = data.title;
+  document.getElementById('regModalBody').innerHTML = data.sections.map(([titolo,testo])=>
+    `<h4>${titolo}</h4><p class="it">${testo}</p>`
+  ).join('') +
+  `<p style="margin-top:24px;padding:14px;background:var(--bgs);border-radius:var(--rad);font-size:13px;color:var(--txm);">
+    <strong>Boss Kayak Valsesia</strong> — info@bossskayak.com<br>
+    Per esercitare i tuoi diritti scrivi a: <strong>info@bossskayak.com</strong>
+  </p>`;
+  const modal = document.getElementById('regModal');
+  modal.classList.add('open');
+  setTimeout(()=>{ document.getElementById('regModalBody').scrollTop=0; },50);
+}
+
+function openRegModal(lang){
+  const data = REG_CONTENT[lang] || REG_CONTENT['it'];
+  document.getElementById('regModalTitle').textContent = data.title;
+  document.getElementById('regModalBody').innerHTML = data.sections.map(([titolo,testo])=>
+    `<h4>${titolo}</h4><p class="it">${testo}</p>`
+  ).join('') +
+  `<p style="margin-top:24px;padding:14px;background:var(--bgs);border-radius:var(--rad);font-size:13px;color:var(--txm);">
+    <strong>Boss Kayak Valsesia</strong> — info@bossskayak.com<br>
+    Documento aggiornato ${new Date().getFullYear()}. Leggere attentamente prima di procedere con la prenotazione.
+  </p>`;
+  const modal = document.getElementById('regModal');
+  modal.classList.add('open');
+  // Scroll in cima al testo
+  setTimeout(()=>{ document.getElementById('regModalBody').scrollTop=0; },50);
+}
+
+function closeRegModal(e){
+  if(e.target===document.getElementById('regModal')){
+    document.getElementById('regModal').classList.remove('open');
+  }
+}
+
+// Chiudi con Escape
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.getElementById('regModal').classList.remove('open'); });
+</script>
+</body>
+</html>
